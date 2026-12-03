@@ -230,11 +230,11 @@
   "Ruby:public_suffix": {
     "language": "Ruby",
     "package": "public_suffix",
-    "version": "7.0.5",
+    "version": "7.1.0",
     "license": "MIT",
     "description": "PublicSuffix can parse and decompose a domain name into top level domain, domain and subdomains.",
     "website": "https://simonecarletti.com/code/publicsuffix-ruby",
-    "last_verified_at": "2026-05-22",
+    "last_verified_at": "2026-12-02",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
