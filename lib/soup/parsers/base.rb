@@ -265,7 +265,10 @@ module SOUP
 
     # The response when it is a non-empty 200; otherwise nil (warning on a non-200) so the caller records the package unresolved.
     def successful_registry_response(url, label:, **)
-      response = registry_response(url, label: label, **)
+      accepted_registry_response(registry_response(url, label: label, **), url: url, label: label)
+    end
+
+    def accepted_registry_response(response, url:, label:)
       return if empty_response?(response)
 
       if response.code != 200

@@ -55,11 +55,11 @@ RSpec.describe(SOUP::PIPParser) do
 
   context 'when parsing all three packages' do
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.org/pypi/flask/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask/3.0.0/json')
         .to_return(status: 200, body: flask_response)
-      stub_request(:get, 'https://pypi.org/pypi/boto3/json')
+      stub_request(:get, 'https://pypi.org/pypi/boto3/1.34.0/json')
         .to_return(status: 200, body: boto3_response)
     end
 
@@ -82,7 +82,7 @@ RSpec.describe(SOUP::PIPParser) do
 
     it 'strips extras brackets from package name in URL' do
       packages
-      expect(a_request(:get, 'https://pypi.org/pypi/boto3/json')).to(have_been_made)
+      expect(a_request(:get, 'https://pypi.org/pypi/boto3/1.34.0/json')).to(have_been_made)
     end
 
     it 'extracts license from classifiers first' do
@@ -103,9 +103,9 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content)    { "requests==2.31.0\nflask==3.0.0\n" }
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.org/pypi/flask/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask/3.0.0/json')
         .to_return(status: 200, body: flask_response)
     end
 
@@ -117,17 +117,71 @@ RSpec.describe(SOUP::PIPParser) do
     end
   end
 
-  context 'when the registry returns a non-200' do
+  context 'when the pinned release and the latest release have different metadata' do
     let(:requirements_content) { "requests==2.31.0\n" }
     let(:packages) { {} }
 
-    before { stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 404, body: 'Not Found') }
+    before do
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
+        .to_return(status: 200, body: requests_response)
+      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+        .to_return(status: 200, body: { info: { summary: 'Relicensed', license_expression: 'BUSL-1.1' } }.to_json)
+    end
+
+    it 'records the pinned release metadata and never queries the latest release', :aggregate_failures do
+      parser.parse(requirements_path, packages)
+      expect(packages['Python:requests']).to(have_attributes(license: 'Apache Software License', description: 'HTTP library'))
+      expect(a_request(:get, 'https://pypi.org/pypi/requests/json')).not_to(have_been_made)
+    end
+  end
+
+  context 'when the pinned release is not on PyPI' do
+    let(:requirements_content) { "requests==2.31.0\n" }
+    let(:packages) { {} }
+
+    before do
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 404, body: 'Not Found')
+      stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 200, body: flask_response)
+    end
+
+    it 'warns and falls back to the latest release metadata', :aggregate_failures do
+      expect { parser.parse(requirements_path, packages) }
+        .to(output(%r{requests==2\.31\.0 not found on PyPI \(HTTP 404, url=https://pypi\.org/pypi/requests/2\.31\.0/json\); recording metadata from the latest release instead}).to_stderr)
+      expect(packages['Python:requests']).to(have_attributes(version: '2.31.0', license: 'BSD-3-Clause', unresolved: false))
+    end
+  end
+
+  context 'when neither the pinned release nor the project is on PyPI' do
+    let(:requirements_content) { "requests==2.31.0\n" }
+    let(:packages) { {} }
+
+    before do
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 404, body: 'Not Found')
+      stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 404, body: 'Not Found')
+    end
 
     it 'warns and records the package as unresolved', :aggregate_failures do
       expect { parser.parse(requirements_path, packages) }
-        .to(output(/HTTP 404.*requests==2\.31\.0/m).to_stderr)
+        .to(output(%r{HTTP 404.*requests==2\.31\.0.*url=https://pypi\.org/pypi/requests/json}m).to_stderr)
       expect(packages['Python:requests']).to(have_attributes(version: '2.31.0', language: 'Python', license: 'NOASSERTION'))
       expect(packages['Python:requests'].unresolved).to(be(true))
+    end
+  end
+
+  context 'when the pinned release lookup returns a non-404 error' do
+    let(:requirements_content) { "requests==2.31.0\n" }
+    let(:packages) { {} }
+
+    before do
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 503, body: 'Service Unavailable')
+      stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 200, body: requests_response)
+    end
+
+    it 'warns, records the package as unresolved and does not fall back to the latest release', :aggregate_failures do
+      expect { parser.parse(requirements_path, packages) }
+        .to(output(/HTTP 503.*requests==2\.31\.0/m).to_stderr)
+      expect(packages['Python:requests'].unresolved).to(be(true))
+      expect(a_request(:get, 'https://pypi.org/pypi/requests/json')).not_to(have_been_made)
     end
   end
 
@@ -135,7 +189,7 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests==2.31.0\n" }
     let(:packages) { {} }
 
-    before { stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 200, body: '<html>proxy</html>') }
+    before { stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 200, body: '<html>proxy</html>') }
 
     it 'warns and records the package as unresolved', :aggregate_failures do
       expect { parser.parse(requirements_path, packages) }
@@ -148,7 +202,7 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests==2.31.0\n" }
     let(:packages) { {} }
 
-    before { stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 200, body: '{"info":null}') }
+    before { stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 200, body: '{"info":null}') }
 
     it 'warns and records the package as unresolved', :aggregate_failures do
       expect { parser.parse(requirements_path, packages) }
@@ -161,7 +215,7 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests==2.31.0\n" }
     let(:packages) { {} }
 
-    before { stub_request(:get, 'https://pypi.org/pypi/requests/json').to_timeout }
+    before { stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_timeout }
 
     it 'records the package as unresolved instead of aborting the scan', :aggregate_failures do
       expect { parser.parse(requirements_path, packages) }
@@ -186,9 +240,9 @@ RSpec.describe(SOUP::PIPParser) do
     end
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.org/pypi/flask/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask/3.0.0/json')
         .to_return(status: 200, body: flask_response)
     end
 
@@ -205,7 +259,7 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests==2.31.0\n" }
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
     end
 
@@ -223,7 +277,7 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "flask-login==0.6.3\n" }
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/flask-login/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask-login/0.6.3/json')
         .to_return(status: 200, body: flask_response)
     end
 
@@ -249,7 +303,7 @@ RSpec.describe(SOUP::PIPParser) do
     end
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/simple/json')
+      stub_request(:get, 'https://pypi.org/pypi/simple/1.0.0/json')
         .to_return(status: 200, body: nil_homepage_response)
     end
 
@@ -265,17 +319,17 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests==2.31.0\n" }
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.python.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.python.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
     end
 
     it 'queries pypi.org and never the retired pypi.python.org domain', :aggregate_failures do
       packages = {}
       parser.parse(requirements_path, packages)
-      expect(a_request(:get, 'https://pypi.org/pypi/requests/json')).to(have_been_made)
-      expect(a_request(:get, 'https://pypi.python.org/pypi/requests/json')).not_to(have_been_made)
+      expect(a_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')).to(have_been_made)
+      expect(a_request(:get, 'https://pypi.python.org/pypi/requests/2.31.0/json')).not_to(have_been_made)
     end
   end
 
@@ -297,9 +351,9 @@ RSpec.describe(SOUP::PIPParser) do
     end
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.org/pypi/flask/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask/3.0.0/json')
         .to_return(status: 200, body: flask_response)
     end
 
@@ -316,9 +370,9 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "requests == 2.31.0\nflask==3.0.0 \\\n" }
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/requests/json')
+      stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
         .to_return(status: 200, body: requests_response)
-      stub_request(:get, 'https://pypi.org/pypi/flask/json')
+      stub_request(:get, 'https://pypi.org/pypi/flask/3.0.0/json')
         .to_return(status: 200, body: flask_response)
     end
 
@@ -327,7 +381,7 @@ RSpec.describe(SOUP::PIPParser) do
       parser.parse(requirements_path, packages)
       expect(packages.keys).to(contain_exactly('Python:requests', 'Python:flask'))
       expect(packages['Python:requests'].version).to(eq('2.31.0'))
-      expect(a_request(:get, 'https://pypi.org/pypi/requests/json')).to(have_been_made)
+      expect(a_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')).to(have_been_made)
     end
 
     it 'drops a trailing line continuation from the version' do
@@ -341,7 +395,10 @@ RSpec.describe(SOUP::PIPParser) do
     let(:requirements_content) { "bad name==1.0.0\n" }
     let(:packages) { {} }
 
-    before { stub_request(:get, 'https://pypi.org/pypi/bad+name/json').to_return(status: 404, body: 'Not Found') }
+    before do
+      stub_request(:get, 'https://pypi.org/pypi/bad+name/1.0.0/json').to_return(status: 404, body: 'Not Found')
+      stub_request(:get, 'https://pypi.org/pypi/bad+name/json').to_return(status: 404, body: 'Not Found')
+    end
 
     it 'encodes the name and records the package as unresolved instead of aborting the scan', :aggregate_failures do
       expect { parser.parse(requirements_path, packages) }
@@ -370,7 +427,7 @@ RSpec.describe(SOUP::PIPParser) do
             }
           }
         }.to_json
-      stub_request(:get, 'https://pypi.org/pypi/attrs/json').to_return(status: 200, body: body)
+      stub_request(:get, 'https://pypi.org/pypi/attrs/26.1.0/json').to_return(status: 200, body: body)
     end
 
     it 'reads the license from license_expression' do
@@ -387,7 +444,7 @@ RSpec.describe(SOUP::PIPParser) do
 
     before do
       body = { info: { summary: 'Dual', home_page: 'https://example.com', classifiers: ['License :: OSI Approved :: BSD License'], license: nil, license_expression: 'Apache-2.0 OR BSD-3-Clause' } }.to_json
-      stub_request(:get, 'https://pypi.org/pypi/dual/json').to_return(status: 200, body: body)
+      stub_request(:get, 'https://pypi.org/pypi/dual/1.0.0/json').to_return(status: 200, body: body)
     end
 
     it 'prefers the SPDX license_expression' do
@@ -402,7 +459,7 @@ RSpec.describe(SOUP::PIPParser) do
 
     before do
       body = { info: { summary: 'Urls', home_page: '', classifiers: [], license: nil, license_expression: 'MIT', project_urls: { Changelog: 'https://example.com/changes', 'Source Code': 'https://github.com/example/urls' } } }.to_json
-      stub_request(:get, 'https://pypi.org/pypi/urls/json').to_return(status: 200, body: body)
+      stub_request(:get, 'https://pypi.org/pypi/urls/1.0.0/json').to_return(status: 200, body: body)
     end
 
     it 'falls back to the source URL' do
@@ -417,7 +474,7 @@ RSpec.describe(SOUP::PIPParser) do
 
     before do
       body = { info: { summary: 'Other', home_page: nil, classifiers: [], license: nil, license_expression: 'MIT', project_urls: { Changelog: 'https://example.com/changes', Tracker: 'https://example.com/issues' } } }.to_json
-      stub_request(:get, 'https://pypi.org/pypi/other/json').to_return(status: 200, body: body)
+      stub_request(:get, 'https://pypi.org/pypi/other/1.0.0/json').to_return(status: 200, body: body)
     end
 
     it 'uses the first project URL' do
@@ -442,7 +499,7 @@ RSpec.describe(SOUP::PIPParser) do
     end
 
     before do
-      stub_request(:get, 'https://pypi.org/pypi/pkg/json')
+      stub_request(:get, 'https://pypi.org/pypi/pkg/1.0.0/json')
         .to_return(status: 200, body: empty_license_response)
     end
 
@@ -497,7 +554,7 @@ RSpec.describe(SOUP::PIPParser) do
             license: ''
           }
         }.to_json
-        stub_request(:get, 'https://pypi.org/pypi/requests/json')
+        stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json')
           .to_return(status: 200, body: body)
       end
 
@@ -526,7 +583,7 @@ RSpec.describe(SOUP::PIPParser) do
             license: ''
           }
         }.to_json
-        stub_request(:get, "https://pypi.org/pypi/pkg-#{i}/json").to_return(status: 200, body: body)
+        stub_request(:get, "https://pypi.org/pypi/pkg-#{i}/1.0.0/json").to_return(status: 200, body: body)
       end
     end
 
