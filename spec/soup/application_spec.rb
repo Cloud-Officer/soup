@@ -53,6 +53,7 @@ RSpec.describe(SOUP::Application) do
     requirements = write_fixture('requirements.txt', "requests==2.31.0\n")
     allow(Dir).to(receive(:glob).and_return([]))
     allow(Dir).to(receive(:glob).with("#{Dir.pwd}/**/requirements.txt").and_return([requirements]))
+    stub_request(:get, 'https://pypi.org/pypi/requests/2.31.0/json').to_return(status: 404, body: 'Not Found')
     stub_request(:get, 'https://pypi.org/pypi/requests/json').to_return(status: 404, body: 'Not Found')
   end
 
@@ -275,7 +276,7 @@ RSpec.describe(SOUP::Application) do
       write_requirements('node_modules/x', 'from-node-modules')
       write_requirements('vendor/y', 'from-vendor')
       write_requirements('ignored/z', 'from-ignored')
-      stub_request(:get, %r{\Ahttps://pypi\.org/pypi/[^/]+/json\z})
+      stub_request(:get, %r{\Ahttps://pypi\.org/pypi/[^/]+/[^/]+/json\z})
         .to_return(status: 200, body: { info: { classifiers: ['License :: OSI Approved :: MIT License'], summary: 'Fixture' } }.to_json)
     end
 

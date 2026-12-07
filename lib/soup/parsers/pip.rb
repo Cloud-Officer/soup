@@ -80,10 +80,10 @@ module SOUP
     end
 
     def fetch_package(file, direct_deps, pip_package, version)
-      url = "https://pypi.org/pypi/#{URI.encode_www_form_component(pip_package.sub(/\[[^\]]+\]/, ''))}/json"
-      dependency = !direct_deps.include?(normalize_pip_name(pip_package.sub(/\[[^\]]+\]/, '')))
+      distribution = pip_package.sub(/\[[^\]]+\]/, '')
+      dependency = !direct_deps.include?(normalize_pip_name(distribution))
       label = "#{pip_package}==#{version}"
-      response = successful_registry_response(url, label: label)
+      response = pypi_response(distribution, version, label: label)
       info = pypi_info(response, label: label)
       return unresolved_package(name: pip_package, file: file, language: 'Python', version: version, dependency: dependency) unless info
 
@@ -97,6 +97,16 @@ module SOUP
         website: extract_pip_website(info),
         dependency: dependency
       )
+    end
+
+    def pypi_response(distribution, version, label:)
+      project_url = "https://pypi.org/pypi/#{URI.encode_www_form_component(distribution)}"
+      release_url = "#{project_url}/#{URI.encode_www_form_component(version)}/json"
+      response = registry_response(release_url, label: label)
+      return accepted_registry_response(response, url: release_url, label: label) unless response && response.code == 404
+
+      warn("#{label} not found on PyPI (HTTP 404, url=#{release_url}); recording metadata from the latest release instead")
+      successful_registry_response("#{project_url}/json", label: label)
     end
 
     def pypi_info(response, label:)
