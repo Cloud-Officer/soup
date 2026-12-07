@@ -231,9 +231,23 @@ RSpec.describe(SOUP::GradleParser) do
       it 'warns and records the coordinate without raising', :aggregate_failures do
         packages = {}
         expect { parser.parse(lockfile_path, packages) }
-          .to(output(/all Maven lookups timed out/).to_stderr)
+          .to(output(/network error on last Maven lookup/).to_stderr)
         expect(packages['Kotlin:com.example:library']).to(have_attributes(version: '1.0.0', license: 'NOASSERTION'))
         expect(packages['Kotlin:com.example:library'].unresolved).to(be(true))
+      end
+    end
+
+    context 'when earlier repositories return 404 and the last one refuses the connection' do
+      before do
+        stub_request(:get, any_repository).to_return(status: 404)
+        stub_request(:get, /oss\.sonatype\.org/).to_raise(Errno::ECONNREFUSED)
+      end
+
+      it 'reports a network error on the last lookup with its url, not a timeout', :aggregate_failures do
+        expect { parser.parse(lockfile_path, {}) }
+          .to(output(%r{network error on last Maven lookup \(url=https://oss\.sonatype\.org/\S+library-1\.0\.0\.pom\)}).to_stderr)
+        expect { parser.parse(lockfile_path, {}) }
+          .not_to(output(/timed out/).to_stderr)
       end
     end
   end

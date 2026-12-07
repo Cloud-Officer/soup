@@ -134,14 +134,11 @@ module SOUP
       fetch_pom(group_id, artifact_id, version, [repository, REPOSITORY_URLS.first].uniq)[:document]
     end
 
-    # Build the "could not resolve this coordinate" warning. With a final
-    # response in hand we surface its status/url/body via http_error_message;
-    # when every source timed out (response is nil) there is no HTTP status to
-    # report, so we note that instead.
+    # nil response: the last repository raised a transient network error.
     def unresolved_message(response, url:, package:)
       return http_error_message(response, url: url, package: package) if response
 
-      "Skipping #{package}: all Maven lookups timed out (last url=#{url})"
+      "Skipping #{package}: network error on last Maven lookup (url=#{url})"
     end
   end
 end
