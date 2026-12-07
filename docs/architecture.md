@@ -226,10 +226,10 @@
 **Key Components:**
 
 - `Error`: Base class for all soup-raised errors
-- `ConfigurationError`: Missing, unreadable, or malformed configuration file
+- `ConfigurationError`: Missing or malformed licenses/exceptions file, malformed cache file (an absent cache is not an error), or an out-of-range `SOUP_HTTP_*` value
 - `InvalidLockfileError`: Structurally malformed or unsupported lock file
 - `UnsupportedFormatError`: Recognized lock file with an unsupported format version (subclass of `InvalidLockfileError`)
-- `RegistryError`: Unrecoverable package metadata lookup failure. Never raised directly — it is the common parent that lets a caller rescue both registry-level aborts below at once
+- `RegistryError`: Abstract parent of the registry authentication and rate-limit aborts below. Never raised directly — a non-2xx registry response only warns and records the package as unresolved
 - `AuthenticationError`: Registry authentication failure (subclass of `RegistryError`)
 - `RateLimitError`: Registry rate-limit response (subclass of `RegistryError`)
 - `MissingMetadataError`: Required IEC 62304 metadata missing in `--no_prompt` mode or after prompting

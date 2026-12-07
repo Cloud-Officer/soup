@@ -6,9 +6,7 @@ module SOUP
   # an explicit class) still catches every soup-internal error.
   class Error < StandardError; end
 
-  # Raised when a soup configuration file (--licenses_file, --exceptions_file,
-  # --cache_file) is missing, unreadable, or contains malformed or misshapen JSON,
-  # or when a SOUP_HTTP_* environment variable is not a valid integer in range.
+  # Missing or malformed licenses/exceptions file, malformed cache JSON, or an out-of-range SOUP_HTTP_* value.
   class ConfigurationError < Error; end
 
   # Raised when an input lockfile is structurally malformed, unsupported, or
@@ -19,9 +17,7 @@ module SOUP
   # supported (Yarn Berry, npm v1, etc.). A more specific InvalidLockfileError.
   class UnsupportedFormatError < InvalidLockfileError; end
 
-  # Raised when a package metadata lookup against a remote registry fails in
-  # an unrecoverable way (non-2xx after retries, or registry rejects the
-  # request entirely).
+  # Abstract parent of registry auth and rate-limit failures.
   class RegistryError < Error; end
 
   # Raised when registry authentication fails (401 / "Bad credentials" from
