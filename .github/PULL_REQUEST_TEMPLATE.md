@@ -1,8 +1,10 @@
 <!-- Distributed by repos.sh from Cloud-Officer/aws:github/PULL_REQUEST_TEMPLATE-generic.md - edit it there, local changes are overwritten. -->
 
-# Summary
+## Summary
 
-Describe the summary/big picture of your changes here to communicate to the maintainers why we should accept this pull request.
+<!-- What the ticket asks (the what), in 2 to 3 lines. -->
+
+[what the ticket asks]
 
 ## Types of changes
 
@@ -18,25 +20,47 @@ What types of changes does your code introduce? Put an `x` in the boxes that app
 - [ ] Code style or documentation update (formatting, renaming, or documentation changes)
 - [ ] Other (please describe):
 
-## Checklist
+## Design
 
 <!--
-Put an `x` in the boxes that apply (no space around the brackets). This is simply a reminder of what we are going to look for before merging your code.
+How the change is made (the how), decided before coding.
+Considered: every other real approach with its pros, cons and why it lost, or "only one sensible approach: <reason>".
+Decided by: "AI (obvious)" when only one sensible approach existed, otherwise the name of the person who chose.
+AI calls: minor choices the AI made alone that need no review, or "none". Anything that needed a human decision was asked during the work, not listed here.
 -->
 
-- [ ] Unit tests added to validate my fix/feature
-- [ ] I have manually tested my change
-- [ ] I did not add automation test. Why ?:
-- [ ] Database changes requiring migration with downtime or reprocessing of existing data
-- [ ] The SOUP file lists the risk Level, requirements and verification reasoning associated with each library
-- [ ] `readme.md` includes sections on introduction, installation, usage, and contributing
-- [ ] `docs/architecture.md` includes sections on the architecture diagram, software units, software of unknown provenance, critical algorithms and risk controls related to PII and security
-- [ ] Impact on PII, privacy regulations (CCPA/GDPR/PIPEDA), CIS benchmarks or security (availability/confidentiality/integrity); management must be notified
+- **Chosen:** [approach and how it works]
+- **Why:** [why it wins]
+- **Considered:** [other approaches, pros, cons, why they lost]
+- **Decided by:** [AI (obvious) or person's name]
+- **AI calls:** [list or none]
 
-## Further comments (if required)
+## Impact
 
-<!--
-Add comments here if breaking changes, complex database migration or reprocessing of existing data are required.
+<!-- Answer every line with "none" or a description. Any impact on PII, privacy, safety or security: management must be notified. -->
 
-If this is a relatively large or complex change, kick off the discussion by explaining why you chose the solution you did and what alternatives you considered, etc...
--->
+- **Interfaces / API / message format:** [none or what]
+- **Database / migration:** [none or what, including downtime or reprocessing of existing data]
+- **SOUP (dependencies):** [none or added, removed, upgraded; the SOUP file lists risk level, requirements and verification reasoning]
+- **Risk controls / safety:** [none or which]
+- **PII / privacy (CCPA/GDPR/PIPEDA) / security / CIS benchmarks:** [none or what]
+
+## Tests
+
+<!-- Tests planned before coding, and tests done. When no automated test was added, say why. -->
+
+- **Planned:** [list]
+- **Done:** [list, or not automated because: reason]
+
+## Docs
+
+<!-- Docs planned before coding (README, docs/architecture.md, SOUP, docs/db.md, docs/user-guide.md, CHANGELOG, API spec...) and docs updated. -->
+
+- **Planned:** [list]
+- **Updated:** [list, or none needed because: reason]
+
+## Differences from plan
+
+<!-- "none", or what changed after the design was decided and why. -->
+
+[none or differences]
