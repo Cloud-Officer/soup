@@ -218,11 +218,11 @@
   "Ruby:prism": {
     "language": "Ruby",
     "package": "prism",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "license": "MIT",
     "description": "Prism Ruby parser",
     "website": "https://github.com/ruby/prism",
-    "last_verified_at": "2026-11-09",
+    "last_verified_at": "2026-12-08",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -278,11 +278,11 @@
   "Ruby:rexml": {
     "language": "Ruby",
     "package": "rexml",
-    "version": "3.4.5",
+    "version": "3.4.6",
     "license": "BSD-2-Clause",
     "description": "An XML toolkit for Ruby",
     "website": "https://github.com/ruby/rexml",
-    "last_verified_at": "2026-12-05",
+    "last_verified_at": "2026-12-08",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -554,11 +554,11 @@
   "Ruby:webmock": {
     "language": "Ruby",
     "package": "webmock",
-    "version": "4.3.0",
+    "version": "4.4.0",
     "license": "MIT",
     "description": "WebMock allows stubbing HTTP requests and setting expectations on HTTP requests.",
     "website": "https://github.com/bblimke/webmock",
-    "last_verified_at": "2026-12-05",
+    "last_verified_at": "2026-12-08",
     "risk_level": "Low",
     "requirements": "Stubs HTTP requests so the parser specs run without network access",
     "verification_reasoning": "Intercepts HTTParty/Net::HTTP requests, letting the specs simulate registry errors and timeouts"
