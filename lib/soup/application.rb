@@ -3,6 +3,7 @@
 require 'fileutils'
 require 'json'
 require 'nokogiri'
+require 'open3'
 require 'tty-prompt'
 
 require_relative '../soup'
@@ -153,11 +154,42 @@ module SOUP
     end
 
     def excluded_path?(file)
-      return true if file.include?('/node_modules/') || file.include?('/vendor/')
+      return true if third_party_tree?(file) && !git_tracked?(file)
       return false unless @options.ignored_folders.any? { |folder| File.fnmatch?(File.join(File.expand_path(folder), '**'), file) }
 
       puts("Skipping file #{file} because it is in an ignored folder.")
       true
+    end
+
+    def third_party_tree?(file)
+      file.include?('/node_modules/') || file.include?('/vendor/')
+    end
+
+    def git_tracked?(file)
+      tracked = git_tracked_files
+      return false unless tracked
+
+      tracked.include?(file.delete_prefix("#{Dir.pwd}/"))
+    end
+
+    def git_tracked_files
+      return @git_tracked_files if defined?(@git_tracked_files)
+
+      @git_tracked_files = list_git_tracked_files
+    end
+
+    def list_git_tracked_files
+      output, status = Open3.capture2('git', '-c', "safe.directory=#{Dir.pwd}", '-c', 'core.fsmonitor=false', '-C', Dir.pwd, 'ls-files', '-z', err: File::NULL)
+      return Set.new(output.split("\0")) if status.success?
+
+      warn_untracked_fallback
+    rescue Errno::ENOENT
+      warn_untracked_fallback
+    end
+
+    def warn_untracked_fallback
+      warn("Could not list git-tracked files in #{Dir.pwd}; skipping every file under node_modules/ and vendor/.")
+      nil
     end
 
     def parse_github_actions
@@ -174,7 +206,7 @@ module SOUP
 
     # Manually-declared SOUP entries cover vendored/proprietary components that
     # no package manager resolves. Parsed after the auto-detected packages so a
-    # project can override an auto-detected entry by language and package name.
+    # manual entry can merge into an auto-detected entry with the same key.
     def parse_manual_entries
       return if @options.manual_file.to_s.empty?
       return unless File.exist?(@options.manual_file)

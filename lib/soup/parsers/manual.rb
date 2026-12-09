@@ -17,6 +17,12 @@ module SOUP
     REQUIRED_KEY = 'package'
     private_constant :REQUIRED_KEY
 
+    REGISTRY_FIELDS = %i[license description website].freeze
+    private_constant :REGISTRY_FIELDS
+
+    VERIFICATION_FIELDS = %i[risk_level requirements verification_reasoning].freeze
+    private_constant :VERIFICATION_FIELDS
+
     def parse(file, packages)
       entries = JSON.parse(File.read(file))
 
@@ -27,11 +33,36 @@ module SOUP
         raise(InvalidLockfileError, "Each entry in #{file} must be an object with a non-empty \"package\"") unless valid_entry
 
         package = build_entry(file, entry)
-        store_package(packages, package)
+        existing = packages[package.key]
+
+        if existing
+          merge_into_lockfile_entry(existing, package)
+        else
+          packages[package.key] = package
+        end
       end
     end
 
     private
+
+    def merge_into_lockfile_entry(existing, manual)
+      existing.file = manual.file
+      existing.dependency &&= manual.dependency
+      fill_unresolved_metadata(existing, manual) if existing.unresolved
+      copy_present_fields(existing, manual, VERIFICATION_FIELDS)
+    end
+
+    def fill_unresolved_metadata(existing, manual)
+      placeholders = REGISTRY_FIELDS.select { |field| ['', NOASSERTION_LICENSE].include?(existing.public_send(field).to_s) }
+      copy_present_fields(existing, manual, placeholders)
+    end
+
+    def copy_present_fields(target, source, fields)
+      fields.each do |field|
+        value = source.public_send(field)
+        target.public_send(:"#{field}=", value) unless value.to_s.empty?
+      end
+    end
 
     def build_entry(file, entry)
       package = build_package(
