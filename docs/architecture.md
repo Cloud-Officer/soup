@@ -132,9 +132,10 @@
 - `validate_config!`: Validates that `--licenses_file` and `--exceptions_file` exist and contain a JSON array of strings (parsed by `validate_json!`, which returns the parsed value), then delegates to `validate_cache_file!` and `HttpClient.validate_env!`
 - `validate_cache_file!`: Validates the cache file before any state exists, and only when `--soup` will actually read it (the cache is legitimately absent on a first run): it must be valid JSON whose top level is an object and whose every value is an object (a package entry). The shape check also has to precede `migrate_legacy_cache_keys`, which would otherwise crash on a JSON array. Deliberately runs here rather than in `read_cached_packages`: a parse error raised there would escape through the `ensure` block save, rewriting `.soup.json` with metadata-less entries and blanking `docs/soup.md`. Failing this early leaves `save_partial_state` with nothing verified to write, so both files stay untouched
 - `detect_packages`: Scans for lock files and invokes appropriate parsers, then runs `parse_github_actions`, `parse_manual_entries` and `enforce_vendored_coverage`
-- `excluded_path?(file)`: True for a file under `node_modules/`, `vendor/`, or an `--ignored_folders` entry (announcing the last); shared by lock-file detection and `parse_github_actions`
-- `parse_github_actions`: With `--gha`, collects the files matched by `GITHUB_ACTIONS_GLOBS`, drops excluded paths, and hands them to `GHAParser` in a single call; runs before `parse_manual_entries` so a manual entry can override a detected action
-- `parse_manual_entries`: Invokes `ManualParser` on the manual entries file (default `config/soup-manual.json`) when it exists; parsed after auto-detected packages so a project can override an auto-detected entry by language and package name (entries are keyed `<language>:<package>`, so a manual entry that omits `language` overrides only the `JS` entry of that name)
+- `excluded_path?(file)`: True for a file under `node_modules/` or `vendor/` that git does not track, or under an `--ignored_folders` entry (announcing the last; this check also drops a git-tracked file); shared by lock-file detection and `parse_github_actions`
+- `git_tracked_files`: Memoized `Set` of the paths, relative to `Dir.pwd`, that `git -c safe.directory=<Dir.pwd> -c core.fsmonitor=false -C <Dir.pwd> ls-files -z` lists, so a lockfile committed under `vendor/` (e.g. a vendored JS build's `package-lock.json`) is parsed while downloaded `vendor/bundle`, Composer, Go and `node_modules/` trees stay skipped. Run lazily, once, the first time a `node_modules/` or `vendor/` path is seen; the `safe.directory` and `core.fsmonitor` overrides keep the Docker image (uid 1001 over a mounted checkout) from being refused. Returns `nil` and warns once on stderr when git is missing or the folder is not a git repository, in which case every `node_modules/` and `vendor/` path is skipped as before. Files inside a git submodule are not listed by `git ls-files`, so a lockfile in a submodule under `vendor/` stays skipped
+- `parse_github_actions`: With `--gha`, collects the files matched by `GITHUB_ACTIONS_GLOBS`, drops excluded paths, and hands them to `GHAParser` in a single call; runs before `parse_manual_entries` so a manual entry can merge into a detected action
+- `parse_manual_entries`: Invokes `ManualParser` on the manual entries file (default `config/soup-manual.json`) when it exists; parsed after auto-detected packages so a manual entry can merge into an auto-detected entry with the same language and package name (entries are keyed `<language>:<package>`, so a manual entry that omits `language` merges only into the `JS` entry of that name); see `SOUP::ManualParser` for how a manual entry merges into a lockfile entry with the same key
 - `enforce_vendored_coverage`: Fails the run (sets the error exit code) when a committed file matched by `--vendored_globs` has no SOUP entry, matched on the entry's `file` path, or on the basename when that `file` is a bare filename
 - `read_cached_packages`: Loads previously entered user choices from cache
 - `build_license_pattern`: Compiles `--licenses_file` into the allowlist matcher, anchoring every entry on word boundaries so a license that merely contains an allowlisted entry (e.g. npm's proprietary `UNLICENSED` containing `Unlicense`) no longer passes the compliance gate; an empty allowlist matches nothing rather than everything
@@ -164,7 +165,10 @@
 - `fileutils`
 - `json`
 - `nokogiri`
+- `open3` (runs `git ls-files` in `git_tracked_files`)
+- `set`
 - `tty-prompt`
+- The `git` CLI, optional: without it `node_modules/` and `vendor/` are skipped entirely
 
 ### SOUP::Options
 
@@ -283,7 +287,7 @@
 - `parse(file, packages)`: Abstract method that raises `NotImplementedError` unless overridden by a subclass
 - `parallel_each(work_items, packages, &)`: Fetches metadata for the work items concurrently via `Parallel.map(..., in_threads: HttpClient::THREAD_COUNT)` and collects the results
 - `collect_packages(results, packages)`: Compacts the fetched results and keys them by `Package#key` (`<language>:<package>`) into the packages hash, so same-named packages from different ecosystems do not overwrite each other
-- `store_package(packages, package)`: Writes one package under its key; when the key is already present (a nested `node_modules` copy, a multi-version `yarn.lock` entry, several lockfiles in a monorepo) it joins the distinct versions, sorted, into one version string (`1.0.0, 2.0.0`), keeps the resolved entry's metadata over an unresolved one, and marks the package direct if any occurrence is direct (the merge itself is `merge_versions`). `collect_packages` and the Composer and manual parsers all write through it
+- `store_package(packages, package)`: Writes one package under its key; when the key is already present (a nested `node_modules` copy, a multi-version `yarn.lock` entry, several lockfiles in a monorepo) it joins the distinct versions, sorted, into one version string (`1.0.0, 2.0.0`), keeps the resolved entry's metadata over an unresolved one, and marks the package direct if any occurrence is direct (the merge itself is `merge_versions`). `collect_packages` and the Composer parser write through it; `ManualParser` assigns a new key directly and merges into an existing one with its own rule (`merge_into_lockfile_entry`)
 - `build_package(...)`: Constructs a `SOUP::Package` with normalized fields
 - `unresolved_package(name:, file:, language:, version:, dependency:)`: Records a package whose registry lookup failed, carrying everything the lock file already supplied (name, version, direct/transitive) with the license set to `NOASSERTION` and `Package#unresolved` set. A failed lookup is a metadata gap, not evidence the dependency is absent, so the entry stays in the register rather than being dropped (which would understate it) or aborting the run (which would discard every package resolved so far)
 - `registry_response(url, label:, outcome:, **)`: The single GET entry point for every parser that talks to a registry. Absorbs the `HttpClient::TRANSIENT_ERRORS` fault `HttpClient.get` re-raises once its retries are exhausted, warning and returning nil — because `Parallel.map` propagates the first exception and aborts every other in-flight lookup, so one unreachable registry must not kill the whole scan. `label` names what is being skipped (the package for single-source parsers, the URL for Gradle's mirror loop) and `outcome` states what happens next, since most parsers record the package without registry metadata while Gradle only advances to the next repository
@@ -491,11 +495,13 @@
 
 **Key Components:**
 
-- `parse(file, packages)`: Parses a JSON array of entry objects, raising `InvalidLockfileError` if the file is not an array or an entry lacks a non-empty `package`; each entry becomes a `SOUP::Package`
+- `parse(file, packages)`: Parses a JSON array of entry objects, raising `InvalidLockfileError` if the file is not an array or an entry lacks a non-empty `package`; each entry becomes a `SOUP::Package`, stored as is when no package has its `<language>:<package>` key yet and otherwise merged into the existing one by `merge_into_lockfile_entry`
+- `merge_into_lockfile_entry(existing, manual)`: The lockfile entry wins, because it updates itself: it keeps its version, license, description and website, takes the manual `file` (so `--vendored_globs` coverage still matches), becomes a non-dependency (so `apply_dependency_defaults` leaves the manual verification fields alone), and copies the manual `risk_level`, `requirements` and `verification_reasoning` that are non-empty. When the lockfile entry is unresolved, its `NOASSERTION` license and blank description and website are filled from the manual entry (`fill_unresolved_metadata`)
 - Each entry supports `package` (required), plus optional `language`, `version`, `license`, `description`, `website`, and `file`; the `file` path lets the vendored-file coverage check (`Application#enforce_vendored_coverage`) match a committed file to its entry. An omitted `language` defaults to `JS` (the vendored-asset case the parser exists for) and an omitted `file` falls back to the manual entries file itself, so an entry with no `file` satisfies no vendored glob
 - `build_entry(file, entry)`: Builds the `SOUP::Package` for one entry, applying those defaults and copying the pre-declared verification fields onto it
 - Entries may pre-declare verification fields (`risk_level`, `requirements`, `verification_reasoning`); a cached `.soup.json` entry for the same key overrides them in `Application#apply_cached_metadata`, and any field still missing is prompted for like any other package
 - `REQUIRED_KEY`: Private constant for the required `package` field
+- `REGISTRY_FIELDS` / `VERIFICATION_FIELDS`: Private constants naming the fields `merge_into_lockfile_entry` fills or copies
 
 **External Dependencies:**
 
@@ -552,7 +558,7 @@ Validation criteria for SOUP entries: Accuracy (Requirements match actual usage)
 
 1. Iterates through the `PARSER_REGISTRY` lock file names
 2. Uses glob pattern to find matching files recursively
-3. Excludes `node_modules/` and `vendor/` directories
+3. Excludes `node_modules/` and `vendor/` directories, except files git tracks there (`git_tracked_files`)
 4. Excludes user-specified ignored folders
 5. Skips files whose package manager is disabled by a skip flag — the guard runs before the "Reading file" announcement so a dropped file is never announced
 6. Delegates to the appropriate parser through `SOUP::GenericParser`, which type-checks the parser, file path, and packages hash
@@ -695,7 +701,7 @@ Recoverable failures raise a subclass of `SOUP::Error` (`lib/soup/errors.rb`); t
 | ReDoS prevention | Uses non-backtracking regex pattern for markdown sanitization | `lib/soup/application.rb` in `markdown_cell` method |
 | HTML entity sanitization | Uses Nokogiri to decode HTML entities in descriptions | `lib/soup/application.rb` in `sanitize_markdown_description` method |
 | License compliance | Validates all dependencies against approved license list | `lib/soup/application.rb` in `validate_license` method |
-| Scan scope restriction | Excludes `node_modules/` and `vendor/` from the lock file glob, so third-party trees are never traversed as if they were the project; the same test also gates the `--gha` file list | `lib/soup/application.rb` in `excluded_path?`, called from `detect_packages` and `parse_github_actions` |
+| Scan scope restriction | Excludes untracked `node_modules/` and `vendor/` files from the lock file glob, so downloaded third-party trees are never traversed as if they were the project, while lockfiles committed there still reach the register; the same test also gates the `--gha` file list. soup's own `git ls-files` call is scoped with `-c safe.directory=<scanned dir>` (never `*`) and `-c core.fsmonitor=false`, and runs without a shell | `lib/soup/application.rb` in `excluded_path?`, called from `detect_packages` and `parse_github_actions` |
 | API token handling | Uses environment variable for GitHub token, never logged | `lib/soup/parsers/base.rb` in `github_repository_response` method |
 | Container image scanning | Deliberately not performed on the built image; see [Container Image Scanning](#container-image-scanning) | `.github/workflows/build.yml` (`trivy`, `hadolint`, `Docker Build` jobs) |
 

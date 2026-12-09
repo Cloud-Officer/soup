@@ -287,6 +287,50 @@ RSpec.describe(SOUP::Application) do
     it 'also skips lockfiles under --ignored_folders' do
       expect(scan_fixture_tree(extra: %w[--ignored_folders ignored])).to(contain_exactly('Python:kept'))
     end
+
+    it 'warns once that it falls back to skipping node_modules and vendor outside a git repository' do
+      expect { scan_fixture_tree }
+        .to(output(%r{\A(?:(?!Could not list).)*Could not list git-tracked files in [^\n]+; skipping every file under node_modules/ and vendor/\.\n(?:(?!Could not list).)*\z}m).to_stderr)
+    end
+
+    context 'when git is not installed' do
+      before { allow(Open3).to(receive(:capture2).and_raise(Errno::ENOENT)) }
+
+      it 'skips lockfiles under node_modules and vendor and warns', :aggregate_failures do
+        keys = nil
+        expect { keys = scan_fixture_tree }
+          .to(output(/Could not list git-tracked files/).to_stderr)
+        expect(keys).to(contain_exactly('Python:kept', 'Python:from-ignored'))
+      end
+    end
+
+    context 'when the scanned folder is a git repository' do
+      before do
+        write_requirements('vendor/bundle/ruby/gems/x', 'from-bundle')
+        system('git', '-C', fixture_dir, 'init', '-q', exception: true)
+        system('git', '-C', fixture_dir, 'add', 'requirements.txt', 'vendor/y', 'ignored/z', exception: true)
+      end
+
+      it 'reads git-tracked lockfiles under vendor and skips untracked node_modules and vendor ones' do
+        expect(scan_fixture_tree).to(contain_exactly('Python:kept', 'Python:from-vendor', 'Python:from-ignored'))
+      end
+
+      it 'still skips a git-tracked vendor lockfile under --ignored_folders' do
+        expect(scan_fixture_tree(extra: %w[--ignored_folders vendor])).to(contain_exactly('Python:kept', 'Python:from-ignored'))
+      end
+
+      it 'does not warn about falling back' do
+        expect { scan_fixture_tree }
+          .not_to(output(/Could not list/).to_stderr)
+      end
+
+      it 'trusts the scanned folder and disables fsmonitor on its git call' do
+        allow(Open3).to(receive(:capture2).and_call_original)
+        scan_fixture_tree
+        pwd = File.realpath(fixture_dir)
+        expect(Open3).to(have_received(:capture2).with('git', '-c', "safe.directory=#{pwd}", '-c', 'core.fsmonitor=false', '-C', pwd, 'ls-files', '-z', err: File::NULL).once)
+      end
+    end
   end
 
   describe 'GitHub Actions discovery on disk' do
@@ -310,6 +354,12 @@ RSpec.describe(SOUP::Application) do
 
     it 'leaves GitHub Actions out without --gha' do
       expect(scan_actions_tree).to(be_empty)
+    end
+
+    it 'still skips an untracked node_modules action inside a git repository' do
+      system('git', '-C', fixture_dir, 'init', '-q', exception: true)
+      system('git', '-C', fixture_dir, 'add', '.github', 'lint', 'ignored', exception: true)
+      expect(scan_actions_tree(extra: %w[--gha --ignored_folders ignored])).to(contain_exactly('GHA:actions/checkout', 'GHA:actions/setup-node', 'GHA:reviewdog/action-setup'))
     end
   end
 

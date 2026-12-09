@@ -54,6 +54,14 @@ components with no public registry entry — are declared in a manual entries fi
 JSON array of objects with at least a `package` key (plus optional `language`, `version`, `license`, `description`,
 `website`, `file`, and the verification fields). When `--vendored_globs` is set, the run fails if any file matching those
 globs has no manual entry, so dropping a new vendored library into the repo cannot silently bypass the register.
+When a manual entry has the same `<language>:<package>` key as a package found in a lockfile, the lockfile's version,
+license, description and website win; the manual entry's `file` and non-empty verification fields are kept, so it still
+satisfies `--vendored_globs`.
+
+Lockfiles under `node_modules/` and `vendor/` are skipped unless git tracks them: a manifest committed under `vendor/`
+(for example the `package-lock.json` of a vendored JavaScript build) is parsed, while downloaded `vendor/bundle`,
+Composer, Go and `node_modules/` trees are not. Outside a git repository, or without the `git` CLI, every file under
+those folders is skipped and a warning is printed. `--ignored_folders` still excludes a tracked file.
 
 GitHub Actions are opt-in with `--gha`. Every `uses: <owner>/<repo>[/<path>]@<ref>` found in `action.yml`/`action.yaml`
 files and `.github/workflows` becomes a `GHA` entry keyed by the lowercase `<owner>/<repo>`, with every ref the repository is used at
