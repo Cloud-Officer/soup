@@ -59,6 +59,12 @@ AI calls: minor choices the AI made alone that need no review, or "none". Anythi
 - **Planned:** [list]
 - **Updated:** [list, or none needed because: reason]
 
+## Visual proof
+
+<!-- Screens of a UI change on a test backend, posted on the issue: link to them, or "Skipped: <reason>" / "None: <reason>". -->
+
+[link to the screens, or skipped or none with the reason]
+
 ## Differences from plan
 
 <!-- "none", or what changed after the design was decided and why. -->
