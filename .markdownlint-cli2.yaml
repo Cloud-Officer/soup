@@ -1,3 +1,5 @@
+# Skips git-ignored paths, including symlinks inside them that point at other repositories.
+gitignore: true
 globs:
   - "**/*.md"
   - "!.*"
