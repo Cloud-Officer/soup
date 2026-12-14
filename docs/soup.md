@@ -4,13 +4,13 @@
 | :---: | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
 | Ruby | addressable | 2.10.0 | Apache-2.0 | Addressable is an alternative implementation to the URI implementation that is | <https://github.com/sporkmonger/addressable> | 2026-11-23 | Low | Dependency | Dependency |
 | Ruby | ast | 2.4.3 | MIT | A library for working with Abstract Syntax Trees. | <https://whitequark.github.io/ast/> | 2026-05-22 | Low | Dependency | Dependency |
-| Ruby | bigdecimal | 4.1.3 | Ruby | This library provides arbitrary-precision decimal floating-point number class. | <https://github.com/ruby/bigdecimal> | 2026-09-14 | Low | Dependency | Dependency |
+| Ruby | bigdecimal | 4.1.4 | Ruby | This library provides arbitrary-precision decimal floating-point number class. | <https://github.com/ruby/bigdecimal> | 2026-12-14 | Low | Dependency | Dependency |
 | Ruby | crack | 1.0.1 | MIT | Really simple JSON and XML parsing, ripped from Merb and Rails. | <https://github.com/jnunemaker/crack> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | csv | 3.3.7 | Ruby | The CSV library provides a complete interface to CSV files and data | <https://github.com/ruby/csv> | 2026-11-03 | Low | Dependency | Dependency |
 | Ruby | diff-lcs | 1.6.2 | MIT | Diff::LCS computes the difference between two Enumerable sequences using the | <https://github.com/halostatue/diff-lcs> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | hashdiff | 1.3.0 | MIT | Hashdiff is a diff lib to compute the smallest difference between two hashes | <https://github.com/liufengyun/hashdiff> | 2026-11-23 | Low | Dependency | Dependency |
 | Ruby | httparty | 0.25.1 | MIT | Makes http fun! Also, makes consuming restful web services dead easy. | <https://github.com/jnunemaker/httparty> | 2026-11-23 | Medium | HTTP client for the package registry APIs (RubyGems, npm, PyPI, Maven repositories, GitHub) | Simple GET API with per-request timeout and headers, built on Ruby's standard Net::HTTP |
-| Ruby | json | 3.2.0 | Ruby | A JSON implementation as a JRuby extension. | <https://github.com/ruby/json> | 2026-11-26 | Low | Used to read package manager and cache files. | Ruby's bundled JSON implementation (default gem) |
+| Ruby | json | 3.3.0 | Ruby | A JSON implementation as a JRuby extension. | <https://github.com/ruby/json> | 2026-12-14 | Low | Used to read package manager and cache files. | Ruby's bundled JSON implementation (default gem) |
 | Ruby | language_server-protocol | 3.17.0.6 | MIT | A Language Server Protocol SDK | <https://github.com/mtsmfm/language_server-protocol-ruby> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | lint_roller | 1.1.0 | MIT | A plugin specification for linter and formatter rulesets | <https://github.com/standardrb/lint_roller> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | mini_mime | 1.1.5 | MIT | A minimal mime type library | <https://github.com/discourse/mini_mime> | 2026-05-22 | Low | Dependency | Dependency |
@@ -20,7 +20,7 @@
 | Ruby | parallel | 2.3.0 | MIT | Run any kind of code in parallel processes | <https://github.com/grosser/parallel> | 2026-10-03 | Low | Used to parallelize HTTP fetches across CPU cores in each parser. | Thread-pool map (in_threads) without hand-rolled thread management |
 | Ruby | parser | 3.3.14.0 | MIT | A Ruby parser written in pure Ruby. | <https://github.com/whitequark/parser> | 2026-11-19 | Low | Dependency | Dependency |
 | Ruby | pastel | 0.8.0 | MIT | Terminal strings styling with intuitive and clean API. | <https://ttytoolkit.org> | 2026-05-22 | Low | Dependency | Dependency |
-| Ruby | prism | 2.2.0 | MIT | Prism Ruby parser | <https://github.com/ruby/prism> | 2026-12-08 | Low | Dependency | Dependency |
+| Ruby | prism | 2.3.0 | MIT | Prism Ruby parser | <https://github.com/ruby/prism> | 2026-12-14 | Low | Dependency | Dependency |
 | Ruby | public_suffix | 7.1.0 | MIT | PublicSuffix can parse and decompose a domain name into top level domain, domain and subdomains. | <https://simonecarletti.com/code/publicsuffix-ruby> | 2026-12-02 | Low | Dependency | Dependency |
 | Ruby | racc | 1.8.1 | Ruby | Racc is an LALR(1) parser generator. | <https://github.com/ruby/racc> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | rainbow | 3.1.1 | MIT | Colorize printed text on ANSI terminals | <https://github.com/sickill/rainbow> | 2026-05-22 | Low | Dependency | Dependency |
@@ -48,7 +48,7 @@
 | Ruby | tty-screen | 0.8.2 | MIT | Terminal screen size detection that works on Linux, macOS and Windows systems and supports Ruby MRI, JRuby, TruffleRuby and Rubinius interpreters. | <https://ttytoolkit.org> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | unicode-display_width | 3.3.0 | MIT | [Unicode 18.0.0] Determines the monospace display width of a string using EastAsianWidth.txt, Unicode general category, Emoji specification, and other data. | <https://github.com/janlelis/unicode-display_width> | 2026-09-21 | Low | Dependency | Dependency |
 | Ruby | unicode-emoji | 4.3.0 | MIT | [Emoji 18.0] Provides Unicode Emoji data and regexes, incorporating the latest Unicode and Emoji standards | <https://github.com/janlelis/unicode-emoji> | 2026-09-21 | Low | Dependency | Dependency |
-| Ruby | webmock | 5.0.0 | MIT | WebMock allows stubbing HTTP requests and setting expectations on HTTP requests. | <https://github.com/bblimke/webmock> | 2026-12-10 | Low | Stubs HTTP requests so the parser specs run without network access | Intercepts HTTParty/Net::HTTP requests, letting the specs simulate registry errors and timeouts |
+| Ruby | webmock | 5.1.0 | MIT | WebMock allows stubbing HTTP requests and setting expectations on HTTP requests. | <https://github.com/bblimke/webmock> | 2026-12-14 | Low | Stubs HTTP requests so the parser specs run without network access | Intercepts HTTParty/Net::HTTP requests, letting the specs simulate registry errors and timeouts |
 | Ruby | wisper | 2.0.1 | MIT | A micro library providing objects with Publish-Subscribe capabilities. | <https://github.com/krisleech/wisper> | 2026-05-22 | Low | Dependency | Dependency |
 | Ruby | yarn_lock_parser | 0.1.0 | MIT | Parser for yarn.lock files. | <https://rubygems.org/yarn_lock_parser> | 2026-05-22 | Low | Parses Yarn v1 yarn.lock files | Turns yarn.lock into name/version records, avoiding a hand-written Yarn v1 parser |
 | Ruby | bundler | 4.0.20 | MIT | Bundler manages an application's dependencies through its entire life, across many machines, systematically and repeatably | <https://bundler.io/> | 2026-09-21 | Low | Used to read Gemfile.lock files and install the gems locked in them. | Ruby's standard dependency manager, bundled with Ruby. |
