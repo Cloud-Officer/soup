@@ -48,6 +48,31 @@ RSpec.describe(SOUP::Package) do
       result = described_class.sanitize_description(text, first_sentence: true, strip_markdown: true)
       expect(result).to(eq('First sentence'))
     end
+
+    it 'replaces reference links with their text' do
+      text = 'Implementation of [JSON Patch][1] and [JSON Pointer][2] RFC.'
+      expect(described_class.sanitize_description(text, first_sentence: true)).to(eq('Implementation of JSON Patch and JSON Pointer RFC.'))
+    end
+
+    it 'drops reference labels when strip_markdown is true' do
+      text = 'Implementation of [JSON Patch][1] and [JSON Pointer][2] RFC.'
+      expect(described_class.sanitize_description(text, strip_markdown: true)).to(eq('Implementation of JSON Patch and JSON Pointer RFC.'))
+    end
+
+    it 'replaces collapsed and image references with their text' do
+      text = '![Logo][logo] for [JSON Patch][]'
+      expect(described_class.sanitize_description(text)).to(eq('Logo for JSON Patch'))
+    end
+
+    it 'leaves no dangling bracket when the first sentence ends inside reference link text' do
+      text = 'Client for [Acme Inc. API][1]'
+      expect(described_class.sanitize_description(text, first_sentence: true)).to(eq('Client for Acme Inc'))
+    end
+
+    it 'keeps brackets that are not reference links' do
+      text = '[WIP] Reads `hash[a][b]` values'
+      expect(described_class.sanitize_description(text)).to(eq(text))
+    end
   end
 
   describe '#initialize' do

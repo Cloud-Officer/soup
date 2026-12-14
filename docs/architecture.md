@@ -201,7 +201,7 @@
 
 **Key Components:**
 
-- `self.sanitize_description(text, first_sentence:, strip_markdown:)`: Class method that sanitizes package descriptions by returning nil for nil/empty input, extracting the first sentence, wrapping URLs, and stripping markdown characters
+- `self.sanitize_description(text, first_sentence:, strip_markdown:)`: Class method that sanitizes package descriptions by returning nil for nil/empty input, replacing Markdown reference links (`[text][label]`) with their text, extracting the first sentence, wrapping URLs, and stripping markdown characters
 - Parser-produced attributes, written by `BaseParser#build_package` (which `ManualParser#build_entry` also goes through): `file`, `language`, `package`, `version`, `license`, `description`, `website`, `dependency`. `license`, `description`, and `website` are re-written by `Application#restore_unresolved_metadata` when this run could not reach the registry
 - Verification attributes, filled in by `Application#check_packages` from the cache, the dependency defaults, or the prompts: `last_verified_at`, `risk_level`, `requirements`, `verification_reasoning`
 - `unresolved`: True when this run's registry lookup failed (network fault, 404 for a package absent from the registry, 403 for a private one) so license/description/website could not be fetched. Drives `Application#restore_unresolved_metadata`. Deliberately not serialized by `as_json` — it describes the run, not the package

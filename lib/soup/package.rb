@@ -2,9 +2,13 @@
 
 module SOUP
   class Package
+    CODE_SPAN_OR_REFERENCE_LINK = /`[^`]*`|!?\[([^\[\]]+)\]\[[^\[\]]*\]/
+    private_constant :CODE_SPAN_OR_REFERENCE_LINK
+
     def self.sanitize_description(text, first_sentence: false, strip_markdown: false)
       return if text.nil? || text.empty?
 
+      text = text.gsub(CODE_SPAN_OR_REFERENCE_LINK) { |match| Regexp.last_match(1) || match }
       text = text.split(/\n|\. /).first if first_sentence
       return if text.nil?
 
