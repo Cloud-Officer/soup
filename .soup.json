@@ -26,11 +26,11 @@
   "Ruby:bigdecimal": {
     "language": "Ruby",
     "package": "bigdecimal",
-    "version": "4.1.3",
+    "version": "4.1.4",
     "license": "Ruby",
     "description": "This library provides arbitrary-precision decimal floating-point number class.",
     "website": "https://github.com/ruby/bigdecimal",
-    "last_verified_at": "2026-09-14",
+    "last_verified_at": "2026-12-14",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -98,11 +98,11 @@
   "Ruby:json": {
     "language": "Ruby",
     "package": "json",
-    "version": "3.2.0",
+    "version": "3.3.0",
     "license": "Ruby",
     "description": "A JSON implementation as a JRuby extension.",
     "website": "https://github.com/ruby/json",
-    "last_verified_at": "2026-11-26",
+    "last_verified_at": "2026-12-14",
     "risk_level": "Low",
     "requirements": "Used to read package manager and cache files.",
     "verification_reasoning": "Ruby's bundled JSON implementation (default gem)"
@@ -218,11 +218,11 @@
   "Ruby:prism": {
     "language": "Ruby",
     "package": "prism",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "license": "MIT",
     "description": "Prism Ruby parser",
     "website": "https://github.com/ruby/prism",
-    "last_verified_at": "2026-12-08",
+    "last_verified_at": "2026-12-14",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -554,11 +554,11 @@
   "Ruby:webmock": {
     "language": "Ruby",
     "package": "webmock",
-    "version": "5.0.0",
+    "version": "5.1.0",
     "license": "MIT",
     "description": "WebMock allows stubbing HTTP requests and setting expectations on HTTP requests.",
     "website": "https://github.com/bblimke/webmock",
-    "last_verified_at": "2026-12-10",
+    "last_verified_at": "2026-12-14",
     "risk_level": "Low",
     "requirements": "Stubs HTTP requests so the parser specs run without network access",
     "verification_reasoning": "Intercepts HTTParty/Net::HTTP requests, letting the specs simulate registry errors and timeouts"
