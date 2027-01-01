@@ -50,11 +50,11 @@
   "Ruby:csv": {
     "language": "Ruby",
     "package": "csv",
-    "version": "3.3.7",
+    "version": "3.4.0",
     "license": "Ruby",
     "description": "The CSV library provides a complete interface to CSV files and data",
     "website": "https://github.com/ruby/csv",
-    "last_verified_at": "2026-11-03",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -74,11 +74,11 @@
   "Ruby:hashdiff": {
     "language": "Ruby",
     "package": "hashdiff",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "license": "MIT",
     "description": " Hashdiff is a diff lib to compute the smallest difference between two hashes",
     "website": "https://github.com/liufengyun/hashdiff",
-    "last_verified_at": "2026-12-18",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -98,11 +98,11 @@
   "Ruby:json": {
     "language": "Ruby",
     "package": "json",
-    "version": "3.3.1",
+    "version": "3.3.2",
     "license": "Ruby",
     "description": "A JSON implementation as a JRuby extension.",
     "website": "https://github.com/ruby/json",
-    "last_verified_at": "2026-12-16",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Used to read package manager and cache files.",
     "verification_reasoning": "Ruby's bundled JSON implementation (default gem)"
@@ -158,11 +158,11 @@
   "Ruby:nokogiri": {
     "language": "Ruby",
     "package": "nokogiri",
-    "version": "1.19.7",
+    "version": "1.20.0",
     "license": "MIT",
     "description": "Nokogiri (鋸) makes it easy and painless to work with XML and HTML from Ruby",
     "website": "https://nokogiri.org",
-    "last_verified_at": "2026-11-03",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Parses Maven POM XML and decodes HTML entities in package descriptions",
     "verification_reasoning": "libxml2-backed parser with XPath support, needed for POM licenses and parent lookups"
@@ -182,11 +182,11 @@
   "Ruby:parallel": {
     "language": "Ruby",
     "package": "parallel",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "license": "MIT",
     "description": "Run any kind of code in parallel processes",
     "website": "https://github.com/grosser/parallel",
-    "last_verified_at": "2026-10-03",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Used to parallelize HTTP fetches across CPU cores in each parser.",
     "verification_reasoning": "Thread-pool map (in_threads) without hand-rolled thread management"
@@ -266,11 +266,11 @@
   "Ruby:regexp_parser": {
     "language": "Ruby",
     "package": "regexp_parser",
-    "version": "2.13.4",
+    "version": "2.14.2",
     "license": "MIT",
     "description": "A library for tokenizing, lexing, and parsing Ruby regular expressions.",
     "website": "https://github.com/ammar/regexp_parser",
-    "last_verified_at": "2026-11-18",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -278,11 +278,11 @@
   "Ruby:rexml": {
     "language": "Ruby",
     "package": "rexml",
-    "version": "3.4.8",
+    "version": "3.5.3",
     "license": "BSD-2-Clause",
     "description": "An XML toolkit for Ruby",
     "website": "https://github.com/ruby/rexml",
-    "last_verified_at": "2026-12-16",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -302,11 +302,11 @@
   "Ruby:rspec-core": {
     "language": "Ruby",
     "package": "rspec-core",
-    "version": "3.13.7",
+    "version": "3.13.8",
     "license": "MIT",
     "description": "BDD for Ruby",
     "website": "https://rspec.info",
-    "last_verified_at": "2026-11-09",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -314,11 +314,11 @@
   "Ruby:rspec-expectations": {
     "language": "Ruby",
     "package": "rspec-expectations",
-    "version": "3.13.6",
+    "version": "3.13.7",
     "license": "MIT",
     "description": "rspec-expectations provides a simple, readable API to express expected outcomes of a code example.",
     "website": "https://rspec.info",
-    "last_verified_at": "2026-11-09",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -326,11 +326,11 @@
   "Ruby:rspec-mocks": {
     "language": "Ruby",
     "package": "rspec-mocks",
-    "version": "3.13.9",
+    "version": "3.13.10",
     "license": "MIT",
     "description": "RSpec's 'test double' framework, with support for stubbing and mocking",
     "website": "https://rspec.info",
-    "last_verified_at": "2026-11-09",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -338,11 +338,11 @@
   "Ruby:rspec-support": {
     "language": "Ruby",
     "package": "rspec-support",
-    "version": "3.13.8",
+    "version": "3.13.9",
     "license": "MIT",
     "description": "Support utilities for RSpec gems",
     "website": "https://rspec.info",
-    "last_verified_at": "2026-11-09",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Dependency",
     "verification_reasoning": "Dependency"
@@ -398,11 +398,11 @@
   "Ruby:rubocop-minitest": {
     "language": "Ruby",
     "package": "rubocop-minitest",
-    "version": "0.41.0",
+    "version": "0.42.1",
     "license": "MIT",
     "description": "Automatic Minitest code style checking tool.",
     "website": "https://docs.rubocop.org/rubocop-minitest/",
-    "last_verified_at": "2026-10-03",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "RuboCop plugin enabled in .rubocop.yml for Minitest cops",
     "verification_reasoning": "Official RuboCop plugin maintained by the rubocop organization"
@@ -422,11 +422,11 @@
   "Ruby:rubocop-rspec": {
     "language": "Ruby",
     "package": "rubocop-rspec",
-    "version": "3.11.0",
+    "version": "3.12.0",
     "license": "MIT",
     "description": "Code style checking for RSpec files.",
     "website": "https://github.com/rubocop/rubocop-rspec",
-    "last_verified_at": "2026-11-27",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "RuboCop plugin enabled in .rubocop.yml to lint the RSpec suite",
     "verification_reasoning": "Official RuboCop plugin maintained by the rubocop organization"
@@ -458,11 +458,11 @@
   "Ruby:simplecov": {
     "language": "Ruby",
     "package": "simplecov",
-    "version": "1.3.2",
+    "version": "1.4.0",
     "license": "MIT",
     "description": "Code coverage for Ruby with a powerful configuration library and automatic merging of coverage across test suites",
     "website": "https://github.com/simplecov-ruby/simplecov",
-    "last_verified_at": "2026-09-30",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Code coverage reporting for the spec suite",
     "verification_reasoning": "Coverage reporter built on Ruby's standard Coverage module, started from spec/spec_helper.rb"
@@ -554,11 +554,11 @@
   "Ruby:webmock": {
     "language": "Ruby",
     "package": "webmock",
-    "version": "5.1.1",
+    "version": "6.0.0",
     "license": "MIT",
     "description": "WebMock allows stubbing HTTP requests and setting expectations on HTTP requests.",
     "website": "https://github.com/bblimke/webmock",
-    "last_verified_at": "2026-12-18",
+    "last_verified_at": "2027-01-01",
     "risk_level": "Low",
     "requirements": "Stubs HTTP requests so the parser specs run without network access",
     "verification_reasoning": "Intercepts HTTParty/Net::HTTP requests, letting the specs simulate registry errors and timeouts"
